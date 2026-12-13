@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sondage Moral &amp; Motivation — 7e BCA</title>
+<style>
+  :root { font-family: "Marianne", Inter, system-ui, sans-serif; color: #1c2833; background: #f4f6f7; }
+  body { margin: 0; }
+  .bandeau { background: linear-gradient(135deg, #0b2e13 0%, #1e5c2e 100%); color: #fff; padding: 24px 20px; }
+  .bandeau .inner { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .bandeau h1 { font-size: 1.3rem; margin: 0; letter-spacing: .04em; text-transform: uppercase; }
+  .bandeau button { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 8px 16px; font: inherit; font-size: .85rem; cursor: pointer; }
+  .bandeau button:hover { background: rgba(255,255,255,.25); }
+  #statut-serveur { font-size: .8rem; opacity: .95; margin-top: 4px; }
+  .point { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: #e67e22; }
+  .point.ok { background: #7dcea0; }
+  .point.ko { background: #ec7063; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 80px; }
+  .anon { background: #fdf6e3; border-left: 4px solid #b7950b; padding: 12px 16px; font-size: .9rem; margin-bottom: 24px; border-radius: 0 6px 6px 0; }
+  fieldset { border: 1px solid #d5dbdb; border-radius: 8px; background: #fff; margin: 0 0 18px; padding: 16px 18px 14px; }
+  legend { font-weight: 700; font-size: .95rem; padding: 0 8px; }
+  .q { margin: 18px 0 6px; font-weight: 600; font-size: .95rem; }
+  .q small { display: block; font-weight: 400; color: #5d6d7e; margin-top: 2px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .scale label { flex: 1 1 0; min-width: 56px; text-align: center; border: 1px solid #ccd6db; border-radius: 6px; padding: 8px 4px; cursor: pointer; font-size: .82rem; background: #fbfdfe; user-select: none; }
+  .scale input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale label:hover { border-color: #1e5c2e; }
+  .scale label:has(input:checked) { background: #1e5c2e; border-color: #1e5c2e; color: #fff; }
+  textarea { width: 100%; box-sizing: border-box; border: 1px solid #ccd6db; border-radius: 6px; padding: 10px; font: inherit; font-size: .92rem; min-height: 90px; resize: vertical; background: #fbfdfe; }
+  .actions { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+  button.principal { font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px; padding: 12px 22px; border: none; background: #1e5c2e; color: #fff; font-size: .95rem; }
+  button.principal:disabled { background: #9aa7a3; cursor: wait; }
+  button.ghost { background: #fff; color: #1e5c2e; border: 1px solid #1e5c2e; font: inherit; border-radius: 6px; padding: 12px 22px; cursor: pointer; font-size: .95rem; }
+  #retour { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 8px; font-size: .92rem; }
+  #retour.ok { background: #e6f6ea; border: 1px solid #1e5c2e; color: #0b2e13; }
+  #retour.ko { background: #fdecea; border: 1px solid #b03a2e; color: #78281f; }
+  #vue-resultats { display: none; }
+  .login { max-width: 380px; margin: 60px auto; background: #fff; border: 1px solid #d5dbdb; border-radius: 10px; padding: 28px; text-align: center; }
+  .login input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ccd6db; border-radius: 6px; font: inherit; margin: 14px 0; }
+  .kpi { display: flex; gap: 14px; flex-wrap: wrap; margin: 20px 0; }
+  .kpi div { flex: 1 1 120px; background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; padding: 14px; text-align: center; }
+  .kpi b { display: block; font-size: 1.5rem; color: #1e5c2e; }
+  .kpi span { font-size: .8rem; color: #5d6d7e; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; overflow: hidden; font-size: .88rem; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid #e8edee; text-align: left; }
+  th { background: #0b2e13; color: #fff; font-weight: 600; }
+  .barre { background: #e4e9ea; border-radius: 4px; position: relative; height: 20px; min-width: 140px; }
+  .barre i { position: absolute; top: 0; left: 0; bottom: 0; background: #1e5c2e; border-radius: 4px; }
+  .barre em { position: absolute; right: 8px; top: 1px; font-style: normal; font-size: .78rem; color: #1c2833; }
+  h2 { font-size: 1.05rem; margin: 28px 0 10px; }
+  .reponses-ouvertes { background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; padding: 6px 16px; }
+  .reponses-ouvertes ul { padding: 0; margin: 0; }
+  .reponses-ouvertes li { padding: 10px 0; border-bottom: 1px solid #e8edee; font-size: .9rem; list-style: none; }
+  .reponses-ouvertes li:last-child { border-bottom: none; }
+  .synthese { background: #fff; border: 1px solid #d5dbdb; border-left: 5px solid #999; border-radius: 8px; padding: 16px 20px; margin-top: 10px; }
+  .synthese.vert { border-left-color: #1e8449; }
+  .synthese.orange { border-left-color: #b9770e; }
+  .synthese.rouge { border-left-color: #b03a2e; }
+  .synthese h3 { margin: 0 0 8px; font-size: 1.02rem; }
+  .synthese ul { margin: 8px 0 0; padding-left: 18px; font-size: .9rem; }
+  .synthese li { margin: 4px 0; }
+  .seg-flex { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+  .seg-carte { background: #fff; border: 1px solid #d5dbdb; border-radius: 8px; padding: 12px 14px; flex: 1 1 220px; font-size: .84rem; line-height: 1.5; }
+  .seg-carte b { display: block; font-size: 1.05rem; color: #1e5c2e; }
+</style>
+</head>
+<body>
+
+<div class="bandeau">
+  <div class="inner">
+    <h1>Sondage Moral &amp; Motivation</h1>
+    <div>
+      <button type="button" id="tab-sondage">Sondage</button>
+      <button type="button" id="tab-resultats">Résultats (chef)</button>
+      <div id="statut-serveur"><span class="point"></span>Vérification du serveur…</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ================= ONGLET SONDAGE ================= -->
+<div id="vue-sondage">
+  <div class="anon">
+    <strong>Anonymat garanti.</strong> Aucune donnée nominative n'est enregistrée : ni nom, ni grade,
+    ni section ne sont demandés. Votre réponse est envoyée telle quelle au serveur et consolidée
+    avec celles du reste de l'unité.
+  </div>
+
+  <form id="sondage">
+    <fieldset>
+      <legend>I. Moral &amp; bien-être</legend>
+      <div class="q">1. Globalement, comment évaluez-vous votre moral actuel ?<small>1 = très faible · 5 = très élevé</small></div>
+      <div class="scale" data-key="moral">
+        <label>1<input type="radio" name="q1" value="1"></label><label>2<input type="radio" name="q1" value="2"></label><label>3<input type="radio" name="q1" value="3"></label><label>4<input type="radio" name="q1" value="4"></label><label>5<input type="radio" name="q1" value="5"></label>
+      </div>
+      <div class="q">2. Depuis six mois, votre motivation à servir a…</div>
+      <div class="scale" data-key="evolution">
+        <label><input type="radio" name="q2" value="fortement_diminue">Fortement ↓</label><label><input type="radio" name="q2" value="diminue">Diminué</label><label><input type="radio" name="q2" value="stagne">Stagné</label><label><input type="radio" name="q2" value="augmente">Augmenté</label><label><input type="radio" name="q2" value="fortement_augmente">Fortement ↑</label>
+      </div>
+      <div class="q">3. Les contraintes familiales ou professionnelles rendent-elles votre engagement plus difficile qu'avant ?<small>1 = pas du tout · 5 = beaucoup</small></div>
+      <div class="scale" data-key="contraintes">
+        <label>1<input type="radio" name="q3" value="1"></label><label>2<input type="radio" name="q3" value="2"></label><label>3<input type="radio" name="q3" value="3"></label><label>4<input type="radio" name="q3" value="4"></label><label>5<input type="radio" name="q3" value="5"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>II. Motivation &amp; engagement</legend>
+      <div class="q">4. Recommanderiez-vous à un proche de rejoindre l'unité ?<small>1 = certainement pas · 5 = certainement</small></div>
+      <div class="scale" data-key="recommandation">
+        <label>1<input type="radio" name="q4" value="1"></label><label>2<input type="radio" name="q4" value="2"></label><label>3<input type="radio" name="q4" value="3"></label><label>4<input type="radio" name="q4" value="4"></label><label>5<input type="radio" name="q4" value="5"></label>
+      </div>
+      <div class="q">5. Vous sentez-vous utile dans les missions qui vous sont confiées ?</div>
+      <div class="scale" data-key="utilite">
+        <label><input type="radio" name="q5" value="pas_du_tout">Pas du tout</label><label><input type="radio" name="q5" value="un_peu">Un peu</label><label><input type="radio" name="q5" value="moyennement">Moyennement</label><label><input type="radio" name="q5" value="oui">Oui</label><label><input type="radio" name="q5" value="tout_a_fait">Tout à fait</label>
+      </div>
+      <div class="q">6. Votre progression militaire (stages, avancement, qualifications) avance-t-elle au rythme attendu ?</div>
+      <div class="scale" data-key="progression">
+        <label><input type="radio" name="q6" value="trop_lent">Trop lent</label><label><input type="radio" name="q6" value="un_peu_lent">Un peu lent</label><label><input type="radio" name="q6" value="rythme_attendu">OK</label><label><input type="radio" name="q6" value="bon_rythme">Bon rythme</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>III. Cohésion &amp; entraînement</legend>
+      <div class="q">7. Vous sentez-vous intégré et soutenu par votre section et votre groupe de combat ?<small>1 = pas du tout · 5 = totalement</small></div>
+      <div class="scale" data-key="cohesion">
+        <label>1<input type="radio" name="q7" value="1"></label><label>2<input type="radio" name="q7" value="2"></label><label>3<input type="radio" name="q7" value="3"></label><label>4<input type="radio" name="q7" value="4"></label><label>5<input type="radio" name="q7" value="5"></label>
+      </div>
+      <div class="q">8. L'instruction reçue vous semble-t-elle pertinente et réaliste par rapport aux missions attendues ?</div>
+      <div class="scale" data-key="instruction">
+        <label><input type="radio" name="q8" value="pas_du_tout">Pas du tout</label><label><input type="radio" name="q8" value="peu">Peu</label><label><input type="radio" name="q8" value="moyennement">Moyennement</label><label><input type="radio" name="q8" value="pertinente">Pertinente</label><label><input type="radio" name="q8" value="tres_pertinente">Très</label>
+      </div>
+      <div class="q">9. L'équilibre charge d'instruction / vie familiale / vie civile est-il tenable ?<small>1 = intenable · 5 = bien tenu</small></div>
+      <div class="scale" data-key="equilibre">
+        <label>1<input type="radio" name="q9" value="1"></label><label>2<input type="radio" name="q9" value="2"></label><label>3<input type="radio" name="q9" value="3"></label><label>4<input type="radio" name="q9" value="4"></label><label>5<input type="radio" name="q9" value="5"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>IV. Leadership &amp; liberté de parole</legend>
+      <div class="q">10. Vous sentez-vous libre d'exprimer vos difficultés ou vos idées à votre chaîne de commandement, y compris hors du cadre hiérarchique direct ?<small>1 = pas du tout · 5 = totalement</small></div>
+      <div class="scale" data-key="liberte">
+        <label>1<input type="radio" name="q10" value="1"></label><label>2<input type="radio" name="q10" value="2"></label><label>3<input type="radio" name="q10" value="3"></label><label>4<input type="radio" name="q10" value="4"></label><label>5<input type="radio" name="q10" value="5"></label>
+      </div>
+      <div class="q">11. Qu'est-ce qui, concrètement, améliorerait le plus votre expérience dans l'unité au premier semestre 2027 ?<small>Question ouverte — réponse libre, facultative.</small></div>
+      <textarea name="q11" placeholder="Exemples : stages, matériel, rythme des séances, missions, communication, logistique…"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>V. Outils &amp; information</legend>
+      <div class="q">12. Comment évaluez-vous votre prise en main de l'ERP de la compagnie ?<small>1 = très peu · 5 = très bien</small></div>
+      <div class="scale" data-key="erp">
+        <label>1<input type="radio" name="q12" value="1"></label><label>2<input type="radio" name="q12" value="2"></label><label>3<input type="radio" name="q12" value="3"></label><label>4<input type="radio" name="q12" value="4"></label><label>5<input type="radio" name="q12" value="5"></label>
+      </div>
+      <div class="q">13. Communication interne : recevez-vous suffisamment d'informations, la communication vous semble-t-elle suffisante ?<small>1 = très peu · 5 = très bien</small></div>
+      <div class="scale" data-key="communication">
+        <label>1<input type="radio" name="q13" value="1"></label><label>2<input type="radio" name="q13" value="2"></label><label>3<input type="radio" name="q13" value="3"></label><label>4<input type="radio" name="q13" value="4"></label><label>5<input type="radio" name="q13" value="5"></label>
+      </div>
+      <div class="q">14. Les ressources documentaires mises à disposition vous semblent-elles suffisantes ?<small>1 = insuffisant · 5 = satisfaisant</small></div>
+      <div class="scale" data-key="documentation">
+        <label>1<input type="radio" name="q14" value="1"></label><label>2<input type="radio" name="q14" value="2"></label><label>3<input type="radio" name="q14" value="3"></label><label>4<input type="radio" name="q14" value="4"></label><label>5<input type="radio" name="q14" value="5"></label>
+      </div>
+      <div class="q">15. Que proposeriez-vous pour améliorer l'ERP, la communication interne ou les ressources documentaires ?<small>Question ouverte — réponse libre, facultative.</small></div>
+      <textarea name="q15" placeholder="Exemples : formation ERP, tutoriels, diffusion des comptes rendus, bibliothèque de procédures à jour…"></textarea>
+    </fieldset>
+
+    <div class="actions">
+      <button type="button" class="principal" id="envoyer">Envoyer ma réponse</button>
+      <button type="reset" class="ghost">Effacer</button>
+    </div>
+    <div id="retour"></div>
+  </form>
+</div>
+
+<!-- ================= ONGLET RÉSULTATS ================= -->
+<div id="vue-resultats">
+  <div class="login" id="login">
+    <h2 style="margin-top:0">Accès résultats — commandement</h2>
+    <p style="font-size:.88rem;color:#5d6d7e">Cet onglet est réservé à l'exploitation consolidée des réponses.</p>
+    <input type="password" id="mdp" placeholder="Mot de passe">
+    <br>
+    <button type="button" class="principal" id="btn-login">Afficher les résultats</button>
+    <p id="err-login" style="color:#b03a2e;font-size:.85rem"></p>
+  </div>
+  <div id="contenu-resultats" style="display:none"></div>
+</div>
+
+</main>
+
+<script>
+"use strict";
+
+// ---------- Affichage des erreurs JS (rien ne doit rester silencieux) ----------
+window.addEventListener("error", function (e) {
+  var retour = document.getElementById("retour");
+  if (retour) {
+    retour.className = "ko";
+    retour.style.display = "block";
+    retour.textContent = "Erreur interne : " + (e.message || "inconnue");
+  }
+});
+
+// ---------- Utilitaires ----------
+function afficher(id, visible) {
+  // "block" explicite : avec "" la règle CSS display:none de #vue-resultats reprendrait le dessus
+  document.getElementById(id).style.display = visible ? "block" : "none";
+}
+function afficherOnglet(name) {
+  afficher("vue-sondage", name === "sondage");
+  afficher("vue-resultats", name === "resultats");
+}
+function statutServeur(ok, texte) {
+  var el = document.getElementById("statut-serveur");
+  el.innerHTML = '<span class="point ' + (ok ? "ok" : "ko") + '"></span>' + texte;
+}
+
+// ---------- Vérification de connexion au serveur au chargement ----------
+(function verifierServeur() {
+  if (location.protocol === "file:") {
+    statutServeur(false, "Page ouverte sans serveur : les réponses ne pourront pas être enregistrées. Ouvrez la page via votre serveur web (http://…), pas en double-cliquant sur le fichier.");
+    return;
+  }
+  fetch("api.php?action=ping").then(function (r) {
+    if (!r.ok) throw { http: r.status };
+    statutServeur(true, "Serveur connecté");
+  }).catch(function (e) {
+    if (e && typeof e.http === "number") {
+      statutServeur(false, "Serveur injoignable : api.php répond en HTTP " + e.http + " — PHP n'est pas exécuté sur ce chemin (vérifiez PHP-FPM / mod_php sur le serveur web)");
+    } else {
+      statutServeur(false, "Serveur injoignable : aucune réponse de api.php (serveur web arrêté, mauvaise adresse, ou page ouverte sans serveur)");
+    }
+  });
+})();
+
+// ---------- Envoi de la réponse ----------
+function envoyer() {
+  var form = document.getElementById("sondage");
+  var btn = document.getElementById("envoyer");
+  var retour = document.getElementById("retour");
+  var reponse = { date: new Date().toISOString(), reponses: {}, ouvertes: {} };
+  form.querySelectorAll(".scale[data-key]").forEach(function (scale) {
+    var coche = scale.querySelector("input:checked");
+    reponse.reponses[scale.dataset.key] = coche ? coche.value : null;
+  });
+  var ouverte = form.querySelector('textarea[name="q11"]').value.trim();
+  if (ouverte) reponse.ouvertes.amelioration = ouverte;
+  var outils = form.querySelector('textarea[name="q15"]').value.trim();
+  if (outils) reponse.ouvertes.outils = outils;
+
+  var nbNull = Object.keys(reponse.reponses).filter(function (k) { return reponse.reponses[k] === null; }).length;
+  var total = Object.keys(reponse.reponses).length;
+  if (nbNull > 3) {
+    retour.className = "ko"; retour.style.display = "block";
+    retour.textContent = "Merci de renseigner au moins " + (total - 3) + " questions sur " + total + " avant d'envoyer.";
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Envoi en cours…";
+  var controle = new AbortController();
+  var minuterie = setTimeout(function () { controle.abort(); }, 10000);
+  fetch("api.php?action=envoyer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(reponse),
+    signal: controle.signal
+  }).then(function (r) {
+    if (!r.ok) throw new Error("statut " + r.status);
+    form.reset();
+    retour.className = "ok"; retour.style.display = "block";
+    retour.textContent = "✔ Réponse enregistrée. Merci pour votre participation.";
+  }).catch(function (e) {
+    retour.className = "ko"; retour.style.display = "block";
+    if (e.name === "AbortError") {
+      retour.textContent = "Pas de réponse du serveur sous 10 s. Vérifiez que le serveur web répond bien sur l'adresse où la page est ouverte.";
+    } else if (location.protocol === "file:") {
+      retour.textContent = "Page ouverte en local (fichier) : impossible d'envoyer. Ouvrez la page via le serveur (http://localhost:PORT), pas en double-cliquant sur le fichier.";
+    } else {
+      retour.textContent = "Erreur d'envoi (" + (e.message || e) + "). Vérifiez votre connexion et réessayez.";
+    }
+  }).then(function () {
+    clearTimeout(minuterie);
+    btn.disabled = false; btn.textContent = "Envoyer ma réponse";
+  });
+}
+
+// ---------- Résultats ----------
+var LIBELLES = {
+  moral: "Q1 · Moral actuel",
+  evolution: "Q2 · Évolution motivation (6 mois)",
+  contraintes: "Q3 · Contraintes civiles",
+  recommandation: "Q4 · Recommandation unité",
+  utilite: "Q5 · Sentiment d'utilité",
+  progression: "Q6 · Progression militaire",
+  cohesion: "Q7 · Cohésion section",
+  instruction: "Q8 · Pertinence instruction",
+  equilibre: "Q9 · Équilibre des charges",
+  liberte: "Q10 · Liberté d'expression",
+  erp: "Q12 · Prise en main ERP",
+  communication: "Q13 · Communication interne",
+  documentation: "Q14 · Ressources documentaires"
+};
+var ECHELLES = {
+  moral: ["1","2","3","4","5"], contraintes: ["1","2","3","4","5"],
+  recommandation: ["1","2","3","4","5"], cohesion: ["1","2","3","4","5"],
+  equilibre: ["1","2","3","4","5"], liberte: ["1","2","3","4","5"],
+  erp: ["1","2","3","4","5"], communication: ["1","2","3","4","5"], documentation: ["1","2","3","4","5"],
+  evolution: ["fortement_diminue","diminue","stagne","augmente","fortement_augmente"],
+  utilite: ["pas_du_tout","un_peu","moyennement","oui","tout_a_fait"],
+  progression: ["trop_lent","un_peu_lent","rythme_attendu","bon_rythme"],
+  instruction: ["pas_du_tout","peu","moyennement","pertinente","tres_pertinente"]
+};
+var TRADUCTIONS = {
+  fortement_diminue: "Fortement ↓", diminue: "Diminué", stagne: "Stagné", augmente: "Augmenté", fortement_augmente: "Fortement ↑",
+  pas_du_tout: "Pas du tout", un_peu: "Un peu", moyennement: "Moyennement", oui: "Oui", tout_a_fait: "Tout à fait",
+  trop_lent: "Trop lent", un_peu_lent: "Un peu lent", rythme_attendu: "Au rythme attendu", bon_rythme: "Bon rythme",
+  peu: "Peu", pertinente: "Pertinente", tres_pertinente: "Très pertinente"
+};
+function moyenne(reponses, key) {
+  var v = reponses.map(function (r) { return r.reponses[key]; })
+    .filter(function (x) { return x && /^[1-5]$/.test(x); })
+    .map(Number);
+  return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : 5;
+}
+// Part des répondants à une question ayant choisi l'une des valeurs indiquées
+function part(reponses, key, valeurs) {
+  var rep = reponses.map(function (r) { return r.reponses[key]; })
+    .filter(function (v) { return v !== null && v !== undefined && v !== ""; });
+  if (!rep.length) return 0;
+  var c = rep.filter(function (v) { return valeurs.indexOf(String(v)) >= 0; }).length;
+  return c / rep.length;
+}
+function fmt(p) { return Math.round(p * 100) + " %"; }
+
+function chargerResultats() {
+  var mdp = document.getElementById("mdp").value;
+  document.getElementById("err-login").textContent = "";
+  fetch("api.php?action=resultats", { headers: { "X-Mot-de-passe": mdp } })
+    .then(function (r) {
+      if (r.status === 401) throw { login: true };
+      if (!r.ok) throw new Error("statut " + r.status);
+      return r.json();
+    })
+    .then(function (data) { afficherResultats(data); })
+    .catch(function (e) {
+      if (e && e.login) document.getElementById("err-login").textContent = "Mot de passe incorrect.";
+      else document.getElementById("err-login").textContent = "Erreur serveur : " + (e.message || e);
+    });
+}
+
+function afficherResultats(data) {
+  document.getElementById("login").style.display = "none";
+  var vue = document.getElementById("contenu-resultats");
+  vue.style.display = "";
+  var reponses = data.reponses || [];
+  var n = reponses.length;
+  var html = "";
+  html += '<div class="kpi">';
+  html += '<div><b>' + n + '</b><span>réponses reçues</span></div>';
+  ["moral","recommandation","cohesion","liberte","communication"].forEach(function (k) {
+    var valeurs = reponses.map(function (r) { return r.reponses[k]; })
+      .filter(function (v) { return v && /^[1-5]$/.test(v); }).map(Number);
+    var moy = valeurs.length ? valeurs.reduce(function (a, b) { return a + b; }, 0) / valeurs.length : 0;
+    html += '<div><b>' + (valeurs.length ? moy.toFixed(2) : "—") + '</b><span>' + LIBELLES[k].split(" · ")[1] + '</span></div>';
+  });
+  html += '</div>';
+
+  // ---------- Synthèse commandement : état du moral de la compagnie ----------
+  if (n === 0) {
+    html += '<div class="synthese"><h3>Aucune réponse pour le moment</h3><p style="font-size:.9rem">La synthèse s\'affichera dès la première réponse enregistrée.</p></div>';
+  } else {
+    var moralMoy = moyenne(reponses, "moral");
+    var recoMoy = moyenne(reponses, "recommandation");
+    var libMoy = moyenne(reponses, "liberte");
+    var cohMoy = moyenne(reponses, "cohesion");
+    var equiMoy = moyenne(reponses, "equilibre");
+    var contrMoy = moyenne(reponses, "contraintes");
+    var commMoy = moyenne(reponses, "communication");
+    var erpMoy = moyenne(reponses, "erp");
+    var docMoy = moyenne(reponses, "documentation");
+    var partBasse = part(reponses, "moral", ["1", "2"]);
+    var partBaisse = part(reponses, "evolution", ["fortement_diminue", "diminue"]);
+    var partProgressionBloquee = part(reponses, "progression", ["trop_lent"]);
+    var partInstructionFaible = part(reponses, "instruction", ["pas_du_tout", "peu"]);
+    var niveau, couleur;
+    if (partBasse >= 0.30 || moralMoy < 2.5) { niveau = "MORAL DÉGRADÉ"; couleur = "rouge"; }
+    else if (partBasse >= 0.15 || moralMoy < 3.4) { niveau = "MORAL FRAGILE"; couleur = "orange"; }
+    else { niveau = "MORAL SOLIDE"; couleur = "vert"; }
+    html += '<div class="synthese ' + couleur + '">';
+    html += '<h3>' + niveau + ' — ' + fmt(partBasse) + ' de l\'effectif en moral bas (Q1 ≤ 2) sur ' + n + ' réponses</h3>';
+    html += '<p style="font-size:.86rem;margin:4px 0 0;color:#5d6d7e">Moral ' + moralMoy.toFixed(2) + '/5 · Recommandation ' + recoMoy.toFixed(2) + '/5 · Cohésion ' + cohMoy.toFixed(2) + '/5 · Liberté d\'expression ' + libMoy.toFixed(2) + '/5 · Équilibre ' + equiMoy.toFixed(2) + '/5</p>';
+    var priorites = [];
+    if (libMoy < 3) priorites.push("Liberté de parole à rétablir en priorité : temps d'écoute individuelle, temps de parole en RPC, boucle de retour visible sur les idées remontées.");
+    if (partBaisse >= 0.30) priorites.push("Motivation en baisse chez " + fmt(partBaisse) + " des répondants : identifier les causes dominantes avant la reprise des séances de janvier.");
+    if (recoMoy < 3) priorites.push("Recommandation de l'unité en berne (" + recoMoy.toFixed(2) + "/5) : usure installée, risque de demandes de départ à 6-12 mois. Renforcer la reconnaissance (félicitations, stages, missions valorisantes).");
+    if (partProgressionBloquee >= 0.40) priorites.push("Progression perçue bloquée (" + fmt(partProgressionBloquee) + ") : clarifier les plans de progression individuels et l'accès aux stages.");
+    if (partInstructionFaible >= 0.30) priorites.push("Instruction perçue décalée du réel (" + fmt(partInstructionFaible) + ") : réaligner le programme sur les missions effectives attendues.");
+    if (equiMoy < 3 || contrMoy >= 3.5) priorites.push("Équilibre vie civile / instruction sous tension : revoir le calendrier des séances, les délais de convocation et la prévisibilité.");
+    if (cohMoy < 3) priorites.push("Cohésion faible (" + cohMoy.toFixed(2) + "/5) : renforcer binômes, groupes de combat et activités de section.");
+    if (commMoy < 3) priorites.push("Communication interne jugée insuffisante (" + commMoy.toFixed(2) + "/5) : rituel d'information hebdomadaire, compte rendu après chaque séance, canal de référence unique.");
+    if (erpMoy < 3 || docMoy < 3) priorites.push("Outils à reprendre : prise en main de l'ERP (" + erpMoy.toFixed(2) + "/5) ou ressources documentaires (" + docMoy.toFixed(2) + "/5) — organiser un support de formation et une documentation accessible et à jour.");
+    if (!priorites.length) priorites.push("Aucun signal d'alerte dominant : maintenir le cap et surveiller l'évolution de la Q4 (recommandation), indicateur le plus prédictif de l'usure.");
+    html += '<ul>' + priorites.slice(0, 4).map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>';
+    if (n < 5) html += '<p style="font-size:.82rem;color:#7b8a8f;margin-top:8px">Moins de 5 réponses : lecture indicative, à confirmer.</p>';
+    html += '</div>';
+  }
+
+  html += '<h2>Détail par question</h2><table><tr><th>Question</th><th>Répartition</th><th>Répondu / non répondu</th></tr>';
+  Object.keys(LIBELLES).forEach(function (k) {
+    var valeurs = reponses.map(function (r) { return r.reponses[k]; });
+    var nbRepondu = valeurs.filter(function (v) { return v; }).length;
+    var compteur = {};
+    valeurs.filter(function (v) { return v; }).forEach(function (v) { compteur[v] = (compteur[v] || 0) + 1; });
+    var barres = "";
+    ECHELLES[k].forEach(function (opt) {
+      var c = compteur[opt] || 0;
+      var pct = nbRepondu ? Math.round(100 * c / nbRepondu) : 0;
+      var label = /^[1-5]$/.test(opt) ? opt : (TRADUCTIONS[opt] || opt);
+      barres += '<div style="display:flex;align-items:center;gap:8px;margin:3px 0">' +
+        '<span style="width:120px;font-size:.78rem;color:#5d6d7e">' + label + '</span>' +
+        '<div class="barre" style="flex:1"><i style="width:' + pct + '%"></i><em>' + c + '</em></div></div>';
+    });
+    html += '<tr><td style="white-space:nowrap">' + LIBELLES[k] + '</td><td>' + barres + '</td><td>' + nbRepondu + ' / ' + (n - nbRepondu) + '</td></tr>';
+  });
+  html += '</table>';
+
+  var ouvertes = reponses.map(function (r) { return r.ouvertes && r.ouvertes.amelioration; }).filter(Boolean);
+  html += '<h2>Question ouverte — qu\'est-ce qui améliorerait le plus votre expérience (S1 2027) ?</h2>';
+  if (ouvertes.length) {
+    html += '<div class="reponses-ouvertes"><ul>' + ouvertes.map(function (t) { return '<li>' + String(t).replace(/</g, "&lt;") + '</li>'; }).join("") + '</ul></div>';
+  } else {
+    html += '<p style="color:#7b8a8f;font-size:.9rem">Aucune réponse ouverte pour le moment.</p>';
+  }
+
+  var axes = reponses.map(function (r) { return r.ouvertes && r.ouvertes.outils; }).filter(Boolean);
+  html += '<h2>Question ouverte — axes d\'amélioration proposés (ERP, communication, documentation)</h2>';
+  if (axes.length) {
+    html += '<div class="reponses-ouvertes"><ul>' + axes.map(function (t) { return '<li>' + String(t).replace(/</g, "&lt;") + '</li>'; }).join("") + '</ul></div>';
+  } else {
+    html += '<p style="color:#7b8a8f;font-size:.9rem">Aucune proposition pour le moment.</p>';
+  }
+
+  // ---------- Analyse croisée : profil des répondants par niveau de moral ----------
+  if (n > 0) {
+    html += '<h2>Analyse croisée — profil par niveau de moral</h2>';
+    html += '<div class="seg-flex">';
+    [["Moral bas (Q1 ≤ 2)", ["1", "2"]], ["Moral moyen (Q1 = 3)", ["3"]], ["Moral haut (Q1 ≥ 4)", ["4", "5"]]].forEach(function (seg) {
+      var g = reponses.filter(function (r) { return seg[1].indexOf(String(r.reponses.moral)) >= 0; });
+      if (!g.length) return;
+      html += '<div class="seg-carte"><b>' + g.length + ' (' + fmt(g.length / n) + ')</b>' + seg[0] +
+        '<br>Liberté d\'expression : ' + moyenne(g, "liberte").toFixed(2) + '/5' +
+        ' · Recommandation : ' + moyenne(g, "recommandation").toFixed(2) + '/5' +
+        ' · Cohésion : ' + moyenne(g, "cohesion").toFixed(2) + '/5' +
+        '<br>Motivation en baisse : ' + fmt(part(g, "evolution", ["fortement_diminue", "diminue"])) +
+        ' · Équilibre : ' + moyenne(g, "equilibre").toFixed(2) + '/5</div>';
+    });
+    html += '</div>';
+    html += '<table style="margin-top:14px"><tr><th>Moral (Q1)</th><th>Effectif</th><th>Liberté (Q10)</th><th>Recommandation (Q4)</th><th>Cohésion (Q7)</th><th>Équilibre (Q9)</th><th>Contraintes civiles (Q3)</th><th>Motivation en baisse (Q2)</th></tr>';
+    ["1", "2", "3", "4", "5"].forEach(function (niv) {
+      var g = reponses.filter(function (r) { return String(r.reponses.moral) === niv; });
+      if (!g.length) return;
+      html += '<tr><td>' + niv + '</td><td>' + g.length + '</td><td>' + moyenne(g, "liberte").toFixed(2) + '</td><td>' + moyenne(g, "recommandation").toFixed(2) + '</td><td>' + moyenne(g, "cohesion").toFixed(2) + '</td><td>' + moyenne(g, "equilibre").toFixed(2) + '</td><td>' + moyenne(g, "contraintes").toFixed(2) + '</td><td>' + fmt(part(g, "evolution", ["fortement_diminue", "diminue"])) + '</td></tr>';
+    });
+    html += '</table>';
+    html += '<p style="font-size:.82rem;color:#7b8a8f">Lecture : si la liberté d\'expression ou la cohésion s\'effondrent dans les lignes de moral bas, le problème est relationnel (climat, leadership) ; si ce sont l\'équilibre et les contraintes civiles, il est structurel (charge, calendrier, prévisibilité).</p>';
+  }
+  vue.innerHTML = html;
+}
+
+// ---------- Liaison des événements (sans handlers inline) ----------
+document.getElementById("tab-sondage").addEventListener("click", function () { afficherOnglet("sondage"); });
+document.getElementById("tab-resultats").addEventListener("click", function () { afficherOnglet("resultats"); });
+document.getElementById("btn-login").addEventListener("click", chargerResultats);
+document.getElementById("mdp").addEventListener("keydown", function (e) { if (e.key === "Enter") chargerResultats(); });
+document.getElementById("envoyer").addEventListener("click", envoyer);
+</script>
+</body>
+</html>
