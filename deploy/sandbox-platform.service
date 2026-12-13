@@ -1,0 +1,20 @@
+[Unit]
+Description=Sandbox Platform (FastAPI)
+After=network-online.target
+
+[Service]
+Type=simple
+User=sandbox
+Group=sandbox
+WorkingDirectory=/opt/sandbox-platform/backend
+Environment="SANDBOX_JWT_SECRET=CHANGEZ_MOI_par_un_secret_long_et_aleatoire"
+Environment="SANDBOX_DATA_DIR=/opt/sandbox-platform/backend/data"
+Environment="COPILOT_API_KEY=votre_cle_copilot"
+Environment="COPILOT_ENDPOINT=https://api.githubcopilot.com/chat/completions"
+Environment="COPILOT_MODEL=gpt-4o"
+ExecStart=/opt/sandbox-platform/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --workers 2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

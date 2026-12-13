@@ -1,0 +1,22 @@
+# sandbox-platform.example
+# Reverse proxy HTTPS avec Caddy (certificat Let's Encrypt automatique)
+# Le serveur FastAPI écoute en local sur 127.0.0.1:8000
+
+mon-domaine.example {
+    encode gzip
+
+    # Taille max des uploads (doit couvrir la limite de 20 Mo de l'app)
+    request_body {
+        max_size 25MB
+    }
+
+    # En-têtes de sécurité
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    reverse_proxy 127.0.0.1:8000
+}
